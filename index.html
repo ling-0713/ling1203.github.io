@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>可恶的利群我们居然认识这么久了</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            font-family: 'Segoe UI', sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+        /* 弹窗样式 */
+        .modal {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 80%;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+        .modal h3 {
+            color: #d63384;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        .modal p {
+            color: #555;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+        .modal-btn {
+            background: #d63384;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 30px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .modal-btn:hover { background: #b52672; }
+        .modal input {
+            width: 70%;
+            padding: 10px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 1rem;
+            text-align: center;
+        }
+        .error-tip {
+            color: #ff6b6b;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            display: none;
+        }
+        /* 主内容 */
+        .main {
+            display: none;
+            width: 100%;
+            height: 100vh;
+            padding-top: 30px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            color: #d63384;
+            margin-bottom: 10px;
+        }
+        .header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        .counter {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(214, 51, 132, 0.2);
+            color: #fff;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            z-index: 20; /* 确保计数器在便签上方 */
+        }
+        /* 便签样式 */
+        .note {
+            position: absolute;
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            max-width: 200px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+            animation: popIn 0.5s ease-out;
+        }
+        .note:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        .note-content {
+            color: #333;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+        .note-tip {
+            color: #999;
+            font-size: 0.8rem;
+            font-style: italic;
+        }
+        /* 彩蛋弹窗 */
+        .easter-egg { z-index: 10000; }
+        /* 动画 */
+        @keyframes popIn {
+            0% { transform: scale(0) rotate(-10deg); opacity: 0; }
+            70% { transform: scale(1.1) rotate(5deg); opacity: 0.9; }
+            100% { transform: scale(1) rotate(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 唯一弹窗：验证天数（直接显示） -->
+    <div class="modal" id="verifyModal">
+        <div class="modal-content">
+            <h3>小考验来啦～</h3>
+            <p>，我们的火花今天是第多少天呀？</p>
+            <div class="error-tip" id="error">答案不对哦，再想想～</div>
+            <input type="text" id="dayInput" placeholder="输入数字（如124）">
+            <button class="modal-btn" id="submitBtn">提交答案</button>
+        </div>
+    </div>
+
+    <!-- 主内容 -->
+    <div class="main" id="main">
+        <div class="header">
+            <h1>藏在便签里的心意</h1>
+            <p>每一张便签，都是想对你说的话 💌</p>
+        </div>
+        <div class="counter" id="counter">心动次数: 0</div>
+    </div>
+
+    <!-- 4个彩蛋弹窗 -->
+    <div class="modal easter-egg" id="egg1" style="display: none;">
+        <div class="modal-content">
+            <h3>彩蛋1：专属生日约定</h3>
+            <p>殷群，12月3号的日子我从没忘 ❤️ 早就订好了你最爱的餐厅，还有念叨好久的礼物，想和你一起过属于我们的专属时光～</p>
+            <button class="modal-btn" id="closeEgg1">收下心意</button>
+        </div>
+    </div>
+    <div class="modal easter-egg" id="egg2" style="display: none;">
+        <div class="modal-content">
+            <h3>彩蛋2：跨年心愿</h3>
+            <p>殷群，想和你一起跨年呀 🎇 陪着你倒数、看烟花，把旧年的遗憾都抛开，让新年的第一秒就充满温柔，往后每个跨年都想有你。</p>
+            <button class="modal-btn" id="closeEgg2">我愿意呀</button>
+        </div>
+    </div>
+    <div class="modal easter-egg" id="egg3" style="display: none;">
+        <div class="modal-content">
+            <h3>彩蛋3：关于未来的期许</h3>
+            <p>殷群，和你相识的这些天很珍贵 💖 那些一起走过的街巷、分享的日常都刻在心里，未来想和你解锁更多美好，岁岁年年都有你陪伴。</p>
+            <button class="modal-btn" id="closeEgg3">拉钩约定</button>
+        </div>
+    </div>
+    <div class="modal easter-egg" id="egg4" style="display: none;">
+        <div class="modal-content">
+            <h3>彩蛋4：初识的纪念</h3>
+            <p>殷群，6月30号是我们认识的第一天呀 🌟 还记得初次见面的心动，从那天起，我的日子就多了一份温柔的期待，谢谢你出现在我的生命里～</p>
+            <button class="modal-btn" id="closeEgg4">永远记得</button>
+        </div>
+    </div>
+
+    <script>
+        // 核心配置（极简逻辑）
+        const currentDays = 124; // 正确天数答案
+        const verifyModal = document.getElementById('verifyModal');
+        const submitBtn = document.getElementById('submitBtn');
+        const dayInput = document.getElementById('dayInput');
+        const error = document.getElementById('error');
+        const main = document.getElementById('main');
+        const counter = document.getElementById('counter');
+        let noteCount = 0;
+        let eggTriggered = {1: false, 2: false, 3: false, 4: false};
+        const heartThreshold = 15;
+        let noteInterval; // 存储便签生成定时器，避免重复创建
+
+        // 便签内容库（补全之前缺失的内容）
+        const noteMessages = [
+            {text: "风有点凉，记得披件外套呀", tip: "默默惦记着你"},
+            {text: "今天有没有好好吃饭？别饿到自己", tip: "细节里的在乎"},
+            {text: "累了就停下来歇歇，我在呢", tip: "做你的避风港"},
+            {text: "多喝温水，照顾好自己的小身体", tip: "健康最重要呀"},
+            {text: "醒来的第一件事，就想起了你", tip: "满心都是牵挂"},
+            {text: `认识的${currentDays}天，温柔了所有时光`, tip: "感恩遇见你"},
+            {text: "你的笑容，是治愈一切的良药", tip: "悄悄喜欢你"},
+            {text: "想和你一起看日落，慢慢聊心事", tip: "向往的时光"},
+            {text: "不用刻意迎合，做自己就好啦", tip: "爱你的本真"},
+            {text: "加班再晚，也要记得早点休息", tip: "心疼你的辛苦"},
+            {text: "出门记得带伞，别淋到雨呀", tip: "细心的关怀"},
+            {text: "和你在一起，连沉默都很安心", tip: "安稳的幸福"},
+            {text: `${currentDays}天只是开始，未来还很长`, tip: "慢慢陪着你"},
+            {text: "喜欢和你一起，分享琐碎的日常", tip: "平淡中的美好"},
+            {text: "你的小情绪，我都愿意倾听", tip: "懂你的温柔"},
+            {text: "愿你每天都有浅浅的笑意", tip: "简单的祝福"},
+            {text: "想带你去吃你爱吃的，慢慢逛", tip: "陪你做喜欢的事"},
+            {text: "不管怎样，我都会在你身边", tip: "坚定的陪伴"},
+            {text: "那些共同的回忆，都很珍贵", tip: "藏在心底的暖"},
+            {text: "未来的日子，想和你一直在一起", tip: "小小的期待"},
+            {text: "愿我们的感情，细水长流，岁岁年年", tip: "长久的心愿"},
+            {text: "12月3号，是我悄悄期待的日子", tip: "重要的日子记着"},
+            {text: "你爱吃的甜点，已经悄悄订好啦", tip: "记得你的小喜好"}
+        ];
+
+        // 提交答案验证
+        submitBtn.onclick = function() {
+            const val = dayInput.value.trim();
+            if (val === '6.30') {
+                // 输入初识日期 → 显示彩蛋4
+                verifyModal.style.display = 'none';
+                document.getElementById('egg4').style.display = 'flex';
+            } else if (val == currentDays) {
+                // 输入正确天数 → 显示主内容+弹彩蛋1（1秒后）
+                verifyModal.style.display = 'none';
+                main.style.display = 'block';
+                setTimeout(() => {
+                    document.getElementById('egg1').style.display = 'flex';
+                    eggTriggered[1] = true;
+                }, 500);
+                // 启动便签生成（和彩蛋1并行，关闭彩蛋后已能看到便签）
+                startGenerateNotes();
+            } else {
+                error.style.display = 'block';
+            }
+        };
+
+        // 回车提交
+        dayInput.onkeydown = function(e) {
+            if (e.key === 'Enter') submitBtn.click();
+        };
+
+        // 关闭彩蛋1（核心修复：只关闭彩蛋，不影响主页面和便签）
+        document.getElementById('closeEgg1').onclick = function() {
+            document.getElementById('egg1').style.display = 'none';
+        };
+
+        // 关闭彩蛋2
+        document.getElementById('closeEgg2').onclick = function() {
+            document.getElementById('egg2').style.display = 'none';
+        };
+
+        // 关闭彩蛋3
+        document.getElementById('closeEgg3').onclick = function() {
+            document.getElementById('egg3').style.display = 'none';
+        };
+
+        // 关闭彩蛋4（同时启动便签生成）
+        document.getElementById('closeEgg4').onclick = function() {
+            document.getElementById('egg4').style.display = 'none';
+            main.style.display = 'block';
+            startGenerateNotes();
+        };
+
+        // 生成便签（修复：避免重复创建定时器，确保便签正常显示）
+        function startGenerateNotes() {
+            if (noteInterval) clearInterval(noteInterval); // 清除已有定时器
+            noteInterval = setInterval(() => {
+                if (noteCount >= 30) {
+                    clearInterval(noteInterval);
+                    return;
+                }
+                const randomMsg = noteMessages[Math.floor(Math.random() * noteMessages.length)];
+                const note = document.createElement('div');
+                note.className = 'note';
+                note.innerHTML = `
+                    <div class="note-content">${randomMsg.text}</div>
+                    <div class="note-tip">${randomMsg.tip}</div>
+                `;
+                // 随机位置（不超出屏幕）
+                const maxX = window.innerWidth - 220;
+                const maxY = window.innerHeight - 120;
+                note.style.left = `${Math.random() * maxX}px`;
+                note.style.top = `${Math.random() * maxY + 80}px`;
+                // 便签点击触发彩蛋2、3
+                note.onclick = function() {
+                    // 彩蛋2：累计15个便签后点击触发
+                    if (!eggTriggered[2] && noteCount >= heartThreshold) {
+                        document.getElementById('egg2').style.display = 'flex';
+                        eggTriggered[2] = true;
+                    }
+                    // 彩蛋3：点击含“岁岁年年”的便签触发
+                    if (!eggTriggered[3] && randomMsg.text.includes('岁岁年年')) {
+                        document.getElementById('egg3').style.display = 'flex';
+                        eggTriggered[3] = true;
+                    }
+                };
+                document.body.appendChild(note);
+                noteCount++;
+                counter.textContent = `心动次数: ${noteCount}`;
+            }, 600);
+        }
+    </script>
+</body>
+</html>
